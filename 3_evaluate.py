@@ -72,7 +72,7 @@ print(f"{'Title':<40} {'Actual $':>14} {'Predicted $':>14} {'Error':>8}")
 print("─" * 80)
 
 lr_preds = X_test_n @ lr_w + lr_b
-sample = df.sample(10, random_state(7)).reset_index(drop=True)  # 10 random test movies
+sample = df.sample(10, random_state=7).reset_index(drop=True)  # 10 random test movies
 s_X = (sample[features].values - mean) / std
 s_pred = s_X @ lr_w + lr_b
 

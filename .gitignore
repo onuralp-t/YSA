@@ -2,3 +2,6 @@
 *.zip
 *.npy
 .venv/
+*.png
+movies_test.csv
+movies_train.csv
