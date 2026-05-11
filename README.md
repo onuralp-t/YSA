@@ -52,3 +52,5 @@ Torque                                   $   46,546,197 $   72,406,509   +55.6%
 Linear Regression: median error = 65.3%  |  % within 50% = 35.7%
 Neural Network: median error = 66.8%  |  % within 50% = 33.3%
 ```
+## Loss Graphs
+![loss graphs](./loss_curves.png)
