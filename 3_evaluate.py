@@ -54,7 +54,6 @@ def mean_abs_pct_error(y_true_log, y_pred_log):
     return np.mean(np.abs(y_true_raw - y_pred_raw) / y_true_raw) * 100
 
 
-print(f"\nEvaluating on {len(df)} held-out movies (never seen during training)\n")
 print(f"{'Model':<22} {'RMSE (log $)':>14} {'R²':>8} {'MAPE':>10}")
 print("─" * 58)
 
@@ -67,18 +66,33 @@ for name, y_pred in [
     )
 
 # ── Show a sample of predictions vs actuals ───────────────────────────────────
-print("\n── Sample predictions (Linear Regression) ──────────────────────────────")
-print(f"{'Title':<40} {'Actual $':>14} {'Predicted $':>14} {'Error':>8}")
-print("─" * 80)
-
-lr_preds = X_test_n @ lr_w + lr_b
-sample = df.sample(10, random_state=7).reset_index(drop=True)  # 10 random test movies
+sample = df.sample(10, random_state=7).reset_index(drop=True)
 s_X = (sample[features].values - mean) / std
-s_pred = s_X @ lr_w + lr_b
 
-for i, row in sample.iterrows():
-    actual = np.expm1(row["log_revenue"])
-    predicted = np.expm1(s_pred[i])
-    error_pct = (predicted - actual) / actual * 100
-    title = str(row["title"])[:38]
-    print(f"{title:<40} ${actual:>13,.0f} ${predicted:>13,.0f} {error_pct:>+7.1f}%")
+lr_sample_preds = s_X @ lr_w + lr_b
+nn_sample_preds = nn_predict(s_X, nn_params)
+
+for model_name, s_pred in [
+    ("Linear Regression", lr_sample_preds),
+    ("Neural Network", nn_sample_preds),
+]:
+    print(f"\n── Sample predictions ({model_name}) ──────────────────────────────")
+    print(f"{'Title':<40} {'Actual $':>14} {'Predicted $':>14} {'Error':>8}")
+    print("─" * 80)
+    for i, row in sample.iterrows():
+        actual = np.expm1(row["log_revenue"])
+        predicted = np.expm1(s_pred[i])
+        error_pct = (predicted - actual) / actual * 100
+        title = str(row["title"])[:38]
+        print(f"{title:<40} ${actual:>13,.0f} ${predicted:>13,.0f} {error_pct:>+7.1f}%")
+
+print("──────────────────────────────")
+
+for name, y_pred in [
+    ("Linear Regression", X_test_n @ lr_w + lr_b),
+    ("Neural Network", nn_predict(X_test_n, nn_params)),
+]:
+    errors = np.abs(np.expm1(y_pred) - np.expm1(y_test)) / np.expm1(y_test) * 100
+    print(
+        f"{name}: median error = {np.median(errors):.1f}%  |  % within 50% = {(errors < 50).mean() * 100:.1f}%"
+    )
